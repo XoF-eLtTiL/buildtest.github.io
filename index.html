@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>吃飯轉盤 🎯</title>
+
+  <!-- 匯入自訂字體 MaFengW4 -->
+  <style>
+    @font-face {
+      font-family: 'MaFengW4';
+      src: url('MaFengW4.ttf') format('truetype');
+    }
+
+    html, body {
+      margin: 0;
+      background: #111;
+      color: white;
+      font-family: 'MaFengW4', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    canvas {
+      background: black;
+      border-radius: 50%;
+    }
+
+    .wheel-container {
+      position: relative;
+      width: 600px;
+      height: 600px;
+    }
+
+    .pointer {
+      /* 紅色三角指針，置於圓盤上方中央 */
+      position: absolute;
+      top: 0px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 30px solid transparent;
+      border-right: 30px solid transparent;
+      border-top: 45px solid red;
+      z-index: 10;
+    }
+
+    .center-image {
+      /* 中央圖片置中疊在 Canvas 上 */
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    button {
+      margin-top: 30px;
+      padding: 10px 20px;
+      font-size: 20px;
+      background: white;
+      color: black;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      font-family: 'MaFengW4';
+    }
+  </style>
+</head>
+<body>
+  <h1>吃飯轉盤 🍚</h1>
+
+  <div class="wheel-container">
+    <div class="pointer"></div>
+
+    <!-- 中央圖像，放置在圓形中心 -->
+    <img src="7 07-47-20-0284.png" class="center-image" alt="中心圖案" />
+
+    <!-- 繪製圓形轉盤的 Canvas -->
+    <canvas id="wheel" width="600" height="600"></canvas>
+  </div>
+
+  <!-- 啟動按鈕 -->
+  <button id="startButton">開始轉動</button>
+
+  <script>
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = 280;
+
+    // 🍱 轉盤上的項目
+    const items = [
+      "便當", "拉麵", "牛肉麵", "燒臘", "火鍋", "壽司",
+      "滷味", "炒飯", "炸雞", "義大利麵", "蛋包飯", "麥當勞"
+    ];
+
+    let angle = -Math.PI / 2; // 初始角度：箭頭朝上
+    let speed = 0;
+    let spinning = false;
+
+    // 畫整個轉盤
+    function drawWheel() {
+      const anglePerItem = (2 * Math.PI) / items.length;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < items.length; i++) {
+        const start = angle + i * anglePerItem;
+        const end = start + anglePerItem;
+
+        // 畫扇形區塊
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, start, end);
+        ctx.fillStyle = i % 2 === 0 ? "#cce6ff" : "#ffffff";
+        ctx.fill();
+        ctx.strokeStyle = "#444";
+        ctx.stroke();
+
+        // 畫文字（朝向圓心）
+        const textAngle = start + anglePerItem / 2;
+        const textRadius = radius - 90; // 控制字體靠內一點
+        const textX = centerX + Math.cos(textAngle) * textRadius;
+        const textY = centerY + Math.sin(textAngle) * textRadius;
+
+        ctx.save();
+        ctx.translate(textX, textY);
+        ctx.rotate(textAngle + Math.PI); // 讓文字朝圓心
+        ctx.textAlign = "center";
+        ctx.fillStyle = "black";
+        ctx.font = "bold 48px 'MaFengW4'"; // ✅ 使用魔風體
+        ctx.fillText(items[i], 0, 18); // 調整垂直位置
+        ctx.restore();
+      }
+    }
+
+    // 動畫控制：旋轉 + 慢慢減速
+    function animate() {
+      if (speed > 0) {
+        angle += speed;
+        angle %= Math.PI * 2;
+        speed *= 0.98; // 每幀減速
+        if (speed < 0.002) {
+          speed = 0;
+          spinning = false;
+          showResult();
+        }
+      }
+      drawWheel();
+      requestAnimationFrame(animate);
+    }
+
+    // 抽中結果提示
+    function showResult() {
+      const degrees = ((angle + Math.PI / 2) * 180 / Math.PI) % 360;
+      const selected = Math.floor((360 - degrees + 15) % 360 / (360 / items.length));
+    }
+
+    // 點擊開始轉動
+    document.getElementById("startButton").onclick = () => {
+      if (spinning) return;
+      spinning = true;
+      speed = 0.3 + Math.random() * 0.3;
+    };
+
+    // 初始化繪製與啟動動畫
+    drawWheel();
+    animate();
+  </script>
+</body>
+</html>
